@@ -1,0 +1,19 @@
+[
+  {
+    "nombre": "Merlin",
+    "raza": "Elfo",
+    "clase": "Mago",
+    "nivel": 1,
+    "fuerza": 16,
+    "destreza": 14,
+    "constitucion": 12,
+    "inteligencia": 12,
+    "sabiduria": 10,
+    "carisma": 15,
+    "vida_maxima": 7,
+    "vida_actual": 7,
+    "xp_total": 0,
+    "rasgos_obtenidos": [],
+    "inventario": []
+  }
+]
