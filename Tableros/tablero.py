@@ -338,3 +338,26 @@ class Tablero:
             f"P={self.pos_personaje}  E={self.pos_enemigo}  "
             f"obstáculos={len(self.obstaculos)})"
         )
+
+    def to_dict(self) -> dict:
+        """Serializa el tablero a un diccionario."""
+        return {
+            "filas": self.filas,
+            "columnas": self.columnas,
+            "grid": self.grid,
+            "pos_personaje": self.pos_personaje,
+            "pos_enemigo": self.pos_enemigo,
+            "obstaculos": {f"{k[0]},{k[1]}": v for k, v in self.obstaculos.items()},  # Convertir tuplas a strings
+            "celdas_visitadas": [list(pos) for pos in self.celdas_visitadas],  # Convertir set a lista de listas
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Tablero":
+        """Deserializa un tablero desde un diccionario."""
+        tablero = cls(filas=data["filas"], columnas=data["columnas"])
+        tablero.grid = data["grid"]
+        tablero.pos_personaje = tuple(data["pos_personaje"]) if data["pos_personaje"] else None
+        tablero.pos_enemigo = tuple(data["pos_enemigo"]) if data["pos_enemigo"] else None
+        tablero.obstaculos = {tuple(map(int, k.split(','))): v for k, v in data["obstaculos"].items()}  # Convertir strings a tuplas
+        tablero.celdas_visitadas = set(tuple(pos) for pos in data["celdas_visitadas"])
+        return tablero

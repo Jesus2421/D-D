@@ -171,7 +171,7 @@ class Personaje:
         self.vida_actual = self.vida_maxima
 
         # Clase de Armadura base de la clase + mod Destreza (si procede)
-        self.clase_armadura = clase_data.get("armadura_base", 10) + max(0, modificador(self.destreza) // 2)
+        self.clase_armadura = clase_data.get("armadura_base", 10) + max(0, modificador(self.destreza))
 
         # Bonus de ataque: base de clase + mod atributo principal
         attr_principal = clase_data.get("habilidades_principales", ["Fuerza"])[0]

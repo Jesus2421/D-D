@@ -2,7 +2,7 @@
 # Enemigos con stats completos D&D 5e
 import random
 from dataclasses import dataclass, field
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Tuple
 
 from mecanicas.dados import d20, modificador, signo, lanzar_dados
 
@@ -102,7 +102,7 @@ CATALOGO_ENEMIGOS: Dict[str, dict] = {
         "vida_maxima": 15,
         "clase_armadura": 13,
         "bonus_ataque": 5,
-        "dado_daño_caras": 12, "dados_daño": 1, "mod_daño": 3,
+        "dado_daño_caras": 8,  "dados_daño": 1, "mod_daño": 2,
         "descripcion": "Un guerrero brutal de piel verdosa y colmillos prominentes.",
         "rasgos": ["Agresivo", "Resistencia implacable"],
         "recompensa_xp": 100,
@@ -161,9 +161,18 @@ def generar_enemigo(nombre: str) -> Enemigo:
 def generar_enemigo_por_nivel(nivel_personaje: int) -> Enemigo:
     """
     Genera un enemigo apropiado para el nivel del personaje.
-    Filtra por nivel de desafío razonable.
+    Tabla de ND máximo por nivel para un combate justo (tasa victoria ~65-75%):
+      Nv 1-2  → ND <= 0.25  (solo Goblin, Esqueleto, Zombi)
+      Nv 3-4  → ND <= 0.5   (añade Orco)
+      Nv 5+   → ND <= nivel  (acceso completo)
     """
-    nd_max = nivel_personaje * 0.75
+    if nivel_personaje <= 2:
+        nd_max = 0.25
+    elif nivel_personaje <= 4:
+        nd_max = 0.5
+    else:
+        nd_max = float(nivel_personaje)
+
     candidatos = [
         nombre for nombre, data in CATALOGO_ENEMIGOS.items()
         if data["nivel_desafio"] <= nd_max

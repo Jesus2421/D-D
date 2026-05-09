@@ -308,6 +308,42 @@ class SistemaProgresion:
         # Recalcular stats tras mejora de atributo
         personaje._calcular_stats_derivados()
 
+    def otorgar_xp_silencioso(self, personaje, cantidad: int) -> bool:
+        """
+        Versión sin prints para la interfaz gráfica.
+        Añade XP y aplica subida de nivel si corresponde.
+        Devuelve True si subió de nivel.
+        """
+        xp_antes    = personaje.xp_total
+        personaje.xp_total += cantidad
+        nivel_antes = nivel_para_xp(xp_antes)
+        nivel_nuevo = nivel_para_xp(personaje.xp_total)
+
+        if nivel_nuevo > nivel_antes and nivel_nuevo <= NIVEL_MAXIMO:
+            self._subir_nivel_silencioso(personaje, nivel_nuevo)
+            return True
+        return False
+
+    def _subir_nivel_silencioso(self, personaje, nivel_nuevo: int):
+        """Aplica mejoras de nivel sin usar la UI de terminal."""
+        from mecanicas.personaje import CLASES
+        from mecanicas.dados import lanzar_dados
+
+        personaje.nivel = nivel_nuevo
+
+        clase_data = CLASES.get(personaje.clase, {})
+        dado_golpe = clase_data.get("dado_golpe", 8)
+        mod_con    = modificador(personaje.constitucion)
+        _, pv_base = lanzar_dados(1, dado_golpe)
+        pv_ganados = max(1, pv_base + mod_con)
+        personaje.vida_maxima += pv_ganados
+        personaje.vida_actual += pv_ganados
+
+        for rasgo in rasgos_del_nivel(personaje.clase, nivel_nuevo):
+            personaje.rasgos_obtenidos.append(f"Nv{nivel_nuevo}: {rasgo}")
+
+        personaje._calcular_stats_derivados()
+
     def _mostrar_resumen_nivel(self, personaje):
         """Hoja de personaje compacta tras subir de nivel."""
         self.ui.subtitulo(f"📜 Hoja de {personaje.nombre} — Nivel {personaje.nivel}")
